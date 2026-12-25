@@ -1,6 +1,5 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:l="/lib/layout">
-	<st:setHeader name="Content-Security-Policy" value="script-src 'self' 'unsafe-inline' 'unsafe-eval' ; frame-src 'self' ; object-src 'self';" />
 	<l:layout>
 
 <l:side-panel class="padding0">
@@ -256,43 +255,8 @@
   	</div>	
 </div>
 
-<script>
-	reportObject = ${it.reportJsonObject};
-	console.log(reportObject);
-	jQuery(".summary-title #tooltip-title").html("&#160; ${it.imageNameOrImageId}");
-	jQuery(".summary-title .tooltip-text").html("${it.imageNameOrImageId}");
-	jQuery("#imageId").html(reportObject.imageId);
-	
-	jQuery("#vulnerabilities").hide();
-	jQuery("#installed-softwares").hide();
-	jQuery("#layers").hide();
-	
-	//Start : left side pills - new layout
-	jQuery(".left-pill-item").on("click", function(e){
-		var selected = jQuery(this).hasClass("selected");
-		if(!selected) {
-			jQuery(".left-pill-item").removeClass("selected");
-			window.scrollTo(0, 0);
-			jQuery(".reports-main-content").hide();
-			jQuery(this).addClass("selected");
-			if(jQuery(this).hasClass("vulns")){
-				jQuery("#vulnerabilities").show();
-			}
-			if(jQuery(this).hasClass("summary")){
-				jQuery("#build-summary").show();
-			}
-			if(jQuery(this).hasClass("softwares")){
-				jQuery("#installed-softwares").show();
-			}
-	        if(jQuery(this).hasClass("layers")){
-	            jQuery("#layers").show();
-			}
-		}
-	});   
-	//end
-	
-	showReportsPage(reportObject);
-</script>
+<div id="qualys-cs-report-data" data-report-object="${it.reportJsonObject}" data-image-name="${it.imageNameOrImageId}" hidden="hidden" />
+<script type="text/javascript" src="${resURL}/plugin/qualys-cs/js/report-init.js"></script>
 
 </l:main-panel>
 </l:layout>

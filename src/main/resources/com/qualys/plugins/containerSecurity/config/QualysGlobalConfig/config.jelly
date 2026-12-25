@@ -176,7 +176,7 @@
 				      	<f:block>
 					      	<div class="severityBlock" id="SeveritySection">					      
 						      &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; <f:checkbox field="failByCvss" name="failByCvss" title="Fail with: " />
-							        <select id="cvssVersion" name="cvssVersion" field="cvssVersion" onChange="onChangeCVSScvssOptionChanged()">
+							        <select id="cvssVersion" name="cvssVersion" field="cvssVersion">
 								        <option value="2" id="optionCvssV2">CVSSv2</option>
 								        <option value="3" id="optionCvssV3">CVSSv3</option>
 										<option value="maxOfv2andv3" id="optionCvssV2orV3">Max of CVSSv2 and CVSSv3</option>
@@ -234,69 +234,7 @@
 	</f:section>
 	
 	
-	<script>
-		onChangeCVSS();
-		var x = document.getElementsByName("useProxy")[0];
-		x.insertAdjacentHTML('beforebegin', "&#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160;" );
-		
-		var x = document.getElementsByName("isPotentialVulnsToBeChecked")[0];
-		x.insertAdjacentHTML('beforebegin', "&#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160;" );
-		
-		var x = document.getElementsByName("isExcludeConditions")[0];
-		x.insertAdjacentHTML('beforebegin', "&#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160;" );
-		var e = document.createElement('div');
-		e.innerHTML = "&#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; &#160; Configure either QIDs or CVEs in below fields which should be ignored while evaluating failure conditions.";
-		var m = x.nextElementSibling;
-		if (m != null) {
-			m.appendChild(e);
-		}
-		
-		var polling = document.getElementsByName("_.pollingInterval")[0];
-		if(polling.value == ""){
-			polling.value = 30;
-		}
-		var timeout = document.getElementsByName("_.vulnsTimeout")[0];
-		if(timeout.value == ""){
-			timeout.value = 600;
-		}
-		document.getElementById("excludeBy").addEventListener("change", excludeOptionChanged, true);
-		if("${instance.excludeBy}" === "cve") document.getElementById("optionCve").selected= true;
-		if("${instance.excludeBy}" === "qid") document.getElementById("optionQid").selected= true;
-		
-		function excludeOptionChanged(){
-			document.getElementsByName("excludeList")[0].value = "";
-		}
-
-		function onChangeCVSS(){
-			document.getElementById("cvssVersion").addEventListener("change", cvssOptionChanged, true);
-			if("${instance.cvssVersion}" === "2") document.getElementById("optionCvssV2").selected= true;
-			if("${instance.cvssVersion}" === "3") document.getElementById("optionCvssV3").selected= true;
-			if("${instance.cvssVersion}" === "maxOfv2andv3") document.getElementById("optionCvssV2orV3").selected= true;
-		}
-
-		function cvssOptionChanged(){
-			document.getElementsByName("cvssThreshold")[0].value = "0.0";
-		}
-
-		  
-	    document.getElementById("platform").onchange = function(){
-			if(this.value === "PCP"){
-				apiServerTr.style.display = 'table-row';
-				//apiServerTr.previous('tr').style.display = 'table-row';
-				//apiServerTr.next('tr').style.display = 'table-row';
-			}else{
-				apiServerTr.style.display = 'none';
-				//apiServerTr.previous('tr').style.display = 'none';
-				//apiServerTr.next('tr').style.display = 'none';
-			}
-		}
-		
-		if(document.getElementById("platform").value == "PCP"){
-	    	apiServerTr.style.display = 'table-row';
-			//apiServerTr.next().style.display='table-row';
-	    }
-		
-	</script>
-	
+	<st:adjunct includes="com.qualys.plugins.containerSecurity.config.QualysGlobalConfig.config"/>
+	<div class="qualys-cs-global-config" data-exclude-by="${instance.excludeBy}" data-cvss-version="${instance.cvssVersion}" hidden="hidden" />
     	
 </j:jelly>

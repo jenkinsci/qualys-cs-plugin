@@ -607,7 +607,7 @@ function drawTables(reportObject){
                                 return '<div style="text-align:center;">-</div>';
                             }
                             else {
-                                return '<div style="text-align:center;"><a href="#" onClick="showTab('+qid+')">'+count+'</a></div>';
+                                return '<div style="text-align:center;"><a href="#" class="qualys-show-tab-link" data-qid="' + String(qid).replace(/"/g, '&quot;') + '">'+count+'</a></div>';
                             }                    			
             			} },
             { "sTitle": "Patchable", "aTargets": [9], visible:false},
@@ -648,6 +648,11 @@ function drawTables(reportObject){
     	row.child( format(row.data()) ).show();
         tr.addClass('shown');
         return false;
+    });
+
+    jQuery("#vulnsTable tbody").on("click", "a.qualys-show-tab-link", function(e){
+        e.preventDefault();
+        showTab(jQuery(this).attr("data-qid"));
     });
     
     

@@ -7,7 +7,6 @@
         xmlns:t="/lib/hudson"
         xmlns:f="/lib/form"
         xmlns:c="/lib/credentials">
-	<st:setHeader name="Content-Security-Policy" value="script-src 'self' 'unsafe-inline' 'unsafe-eval' ; frame-src 'self' ; object-src 'self';" />
 
 	<style>
     	.excludeRadio{
@@ -60,115 +59,12 @@
     		margin-left:2px !important;
     	}
     </style>
-    
-    <script type="text/javascript">
-		document.onreadystatechange = docReady;
-		document.load = docReady;
-		
-		function docReady() {
-			onChangeCVSS();
-		
-			var x = document.getElementsByName("isPotentialVulnsToBeChecked")[0];
-			if(x!==undefined)
-				x.insertAdjacentHTML('beforebegin', "&#160; &#160; &#160; &#160; &#160; &#160; &#160;" );
-			
-			x = document.getElementsByName("isExcludeConditions")[0];
-			if(x!==undefined){
-				x.insertAdjacentHTML('beforebegin', "&#160; &#160; &#160; &#160; &#160; &#160; &#160;" );
-				var e = document.createElement('div');
-				e.innerHTML = "&#160; &#160; &#160; &#160; &#160; &#160; &#160; Configure either QIDs or CVEs in below fields which should be ignored while evaluating failure conditions.";
-				var m = x.nextElementSibling;
-				if (m != null) {
-					for (var i = m.children.length; i &gt; 0; i--) {
-						m.removeChild(m.lastChild);
-					}
-					m.appendChild(e);
-				}
-			}
-			var checkbx1 = document.getElementsByName("useGlobalConfig")[0];
-			var checkbx2 = document.getElementsByName("useLocalConfig")[0];
-			if(!checkbx2.checked &amp;&amp; !checkbx1.checked){
-				checkbx1.checked = true;
-			}
-			document.getElementsByName("useGlobalConfig")[0].addEventListener("click", configClicked, false);
-			document.getElementsByName("useLocalConfig")[0].addEventListener("click", configClicked, false);
-			
-			if (document.getElementById("excludeBy") != null) {
-				document.getElementById("excludeBy").addEventListener("change", excludeOptionChanged, true);
-				if("${instance.excludeBy}" === "cve") document.getElementById("optionCve").selected= true;
-				if("${instance.excludeBy}" === "qid") document.getElementById("optionQid").selected= true;
-			}
-			
-
-		};
-		function onChangeCVSS(){
-			if (document.getElementById("cvssVersion") != null) {
-				document.getElementById("cvssVersion").addEventListener("change", cvssOptionChanged, true);
-				if("${instance.cvssVersion}" === "2") document.getElementById("optionCvssV2").selected= true;
-				if("${instance.cvssVersion}" === "3") document.getElementById("optionCvssV3").selected= true;
-				if("${instance.cvssVersion}" === "maxOfv2andv3") document.getElementById("optionCvssV2orV3").selected= true;
-			}
-		}
-		function cvssOptionChanged(){
-			document.getElementsByName("cvssThreshold")[0].value = "0.0";
-		}
-		
-		function excludeOptionChanged(){
-			document.getElementsByName("excludeList")[0].value = "";
-		}
-		
-		function configClicked(e){
-			var checkbx1 = document.getElementsByName("useGlobalConfig")[0];
-			var checkbx2 = document.getElementsByName("useLocalConfig")[0];
-			if(checkbx2.checked == true){
-				updateApiServer();
-			}
-			if(this.attributes.id.value == checkbx2.attributes.id.value){
-			    if(!checkbx2.checked){
-			    	checkbx2.checked = true;
-			    	updateOptionalBlock(this,true);
-			    }else{
-				    checkbx1.checked = false;
-				    checkbx2.checked = true;
-				    return false;
-				}
-			}
-			if(this.attributes.id.value == checkbx1.attributes.id.value){
-			    checkbx2.checked=false;
-			    updateOptionalBlock(checkbx2,true);
-			    checkbx1.checked = true;
-			    return false;
-			}
-			
-		}
-		function updateApiServer(){
-			if (document.getElementById("platform") != null) {
-				var apiServerTr = document.getElementsByName("_.apiServer")[0].parentNode.parentNode;
-				apiServerTr.style.display = 'none';
-				//apiServerTr.next('tr').style.display = 'none';
-		
-				if (document.getElementById("platform").onchange == null) {
-				    document.getElementById("platform").onchange = function(){
-						if(this.value === "PCP"){
-							apiServerTr.style.display = 'table-row';
-							//apiServerTr.previous('tr').style.display = 'table-row';
-							//apiServerTr.next('tr').style.display = 'table-row';
-						}else{
-							apiServerTr.style.display = 'none';
-							//apiServerTr.previous('tr').style.display = 'none';
-							//apiServerTr.next('tr').style.display = 'none';
-						}
-					}
-				}
-		    }
-	    }
-	    updateApiServer();
-	</script>
+    <st:adjunct includes="com.qualys.plugins.containerSecurity.GetImageVulnsNotifier.config"/>
     
     
     <f:block>
-    	<div class="qualys_logo">
-			<img src="${resURL}/plugin/qualys-cs/images/logo.png" onload="docReady()" />
+    	<div class="qualys_logo qualys-cs-notifier-config" data-exclude-by="${instance.excludeBy}" data-cvss-version="${instance.cvssVersion}">
+			<img src="${resURL}/plugin/qualys-cs/images/logo.png" />
 		</div>
     </f:block>
     <f:section title="Configuration Settings">
@@ -294,7 +190,7 @@
 				      	<f:block>
 					      	<div class="severityBlock" id="SeveritySection">					      
 						      &#160; &#160; &#160; &#160; &#160; &#160; &#160; <f:checkbox field="failByCvss" name="failByCvss" title="Fail with: " />
-							        <select id="cvssVersion" name="cvssVersion" field="cvssVersion" onChange="onChangeCVSScvssOptionChanged()">
+							        <select id="cvssVersion" name="cvssVersion" field="cvssVersion">
 								        <option value="2" id="optionCvssV2">CVSSv2</option>
 								        <option value="3" id="optionCvssV3">CVSSv3</option>
 								        <option value="maxOfv2andv3" id="optionCvssV2orV3">Max of CVSSv2 and CVSSv3</option>
@@ -357,9 +253,5 @@
 		</f:section>
 		
 	</f:section>
-	
-	<script type="text/javascript">
-	updateApiServer();
-	</script>
 	
 </j:jelly>
